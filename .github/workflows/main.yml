@@ -133,6 +133,8 @@ jobs:
           haxelib install hxcpp --quiet
           chmod +x ./setup/unix.sh
           sh ./setup/unix.sh
+      - name: Configure Lime Android target
+        run: yes | haxelib run lime setup android
       - name: Compile Android APK
         run: haxelib run lime build Project.xml android --app-version="0.5.0-${{ github.run_id }}" -D officialBuild
       - uses: actions/upload-artifact@v4.3.4

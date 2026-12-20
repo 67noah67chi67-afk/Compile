@@ -133,11 +133,11 @@ jobs:
           haxelib install hxcpp --quiet
           chmod +x ./setup/unix.sh
           sh ./setup/unix.sh
-      - name: Configure Lime Android environment
+      - name: Configure Lime Android target
         run: |
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          echo "ANDROID_SDK=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_ROOT=$SDK/ndk/21.4.7075529" >> "$GITHUB_ENV"
+          NDK="$SDK/ndk/21.4.7075529"
+          printf "n\n%s\n%s\n%s\n" "$SDK" "$NDK" "$JAVA_HOME" | haxelib run lime setup android
       - name: Compile Android APK
         run: haxelib run lime build Project.xml android --app-version="0.5.0-${{ github.run_id }}" -D officialBuild
       - uses: actions/upload-artifact@v4.3.4

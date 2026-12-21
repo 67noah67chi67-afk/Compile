@@ -30,6 +30,8 @@ jobs:
           fi
           sed -i 's/import android\.content\.Context;//g' source/Main.hx
           sed -i 's/Context\.getExternalFilesDir()/lime.system.System.applicationStorageDirectory/g' source/Main.hx
+          sed -i 's/DISCORD_ALLOWED/DISCORD_DISABLED/g' Project.xml
+          find source -name "*.hx" -exec sed -i 's/new FlashingState()/new TitleState()/g' {} +
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "ndk;21.4.7075529" > /dev/null || true
           haxelib run lime config ANDROID_SDK "$SDK"

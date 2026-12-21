@@ -1,0 +1,44 @@
+name: Build APK
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: '4.3.4'
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/haxelib
+          key: haxelib-nolafare-v3
+
+      - name: Setup & Build
+        run: |
+          mkdir -p ~/haxelib
+          haxelib setup ~/haxelib
+          if ! haxelib path lime > /dev/null 2>&1; then
+            chmod +x setup/unix.sh
+            ./setup/unix.sh > /dev/null
+          fi
+          sed -i 's/import android\.content\.Context;//g' source/Main.hx
+          sed -i 's/Context\.getExternalFilesDir()/lime.system.System.applicationStorageDirectory/g' source/Main.hx
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "ndk;21.4.7075529" > /dev/null || true
+          haxelib run lime config ANDROID_SDK "$SDK"
+          haxelib run lime config ANDROID_NDK_ROOT "$SDK/ndk/21.4.7075529"
+          haxelib run lime config JAVA_HOME "$JAVA_HOME"
+          haxelib run lime config ANDROID_SETUP true
+          haxelib run lime build android -final -DHXCPP_ARM64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NoLaFare-APK
+          path: export/**/android/bin/app/build/outputs/apk/**/*.apk
